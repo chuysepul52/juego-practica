@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Misión Gramática: El Rescate de las Palabras!</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Estilos personalizados para la temática cibernética y animaciones */
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0f172a;
+            color: #f8fafc;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(0, 212, 255, 0.08), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(57, 255, 20, 0.06), transparent 25%);
+        }
+
+        .font-cyber {
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        .neon-blue-border {
+            border-color: #00d4ff;
+            box-shadow: 0 0 12px rgba(0, 212, 255, 0.35);
+        }
+
+        .neon-green-border {
+            border-color: #39ff14;
+            box-shadow: 0 0 12px rgba(57, 255, 20, 0.35);
+        }
+
+        .neon-red-border {
+            border-color: #ff3366;
+            box-shadow: 0 0 12px rgba(255, 51, 102, 0.35);
+        }
+
+        /* Animación del dado */
+        @keyframes shakeDice {
+            0% { transform: rotate(0deg) scale(1); }
+            25% { transform: rotate(-18deg) scale(1.1); }
+            50% { transform: rotate(18deg) scale(1.15); }
+            75% { transform: rotate(-10deg) scale(1.1); }
+            100% { transform: rotate(0deg) scale(1); }
+        }
+
+        .dice-rolling {
+            animation: shakeDice 0.45s ease-in-out infinite;
+        }
+
+        /* Animación del jugador */
+        @keyframes pulseAgent {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(0, 212, 255, 0.7); }
+            50% { transform: scale(1.12); box-shadow: 0 0 0 8px rgba(0, 212, 255, 0); }
+        }
+
+        .agent-token {
+            animation: pulseAgent 1.8s infinite;
+        }
+
+        /* Patrón de cuadrícula sutil */
+        .cyber-grid {
+            background-size: 28px 28px;
+            background-image: 
+                linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+        }
+    </style>
+</head>
+<body class="min-h-screen cyber-grid flex flex-col justify-between">
+
+    <!-- Barra Superior -->
+    <header class="bg-slate-900/90 border-b border-cyan-500/30 backdrop-blur-md sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-cyan-500/20 border border-cyan-400 flex items-center justify-center text-cyan-300">
+                    <!-- Icono Escudo Cibernético SVG -->
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="font-cyber text-base sm:text-xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-[#00d4ff] to-[#39ff14]">
+                        ¡MISIÓN GRAMÁTICA!
+                    </h1>
+                    <p class="text-xs text-slate-400">6.º de Primaria • El Rescate de las Palabras</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button id="btn-sound" onclick="toggleSound()" class="p-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-cyan-400 transition" title="Activar/Desactivar Sonido">
+                    <span id="sound-icon">🔊</span>
+                </button>
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-cyan-500/40 text-xs sm:text-sm font-semibold text-cyan-300 transition">
+                    📖 Reglas
+                </button>
+                <button onclick="resetGame()" class="px-3 py-2 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/50 text-xs sm:text-sm font-semibold text-rose-300 transition">
+                    🔄 Reiniciar
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Pantalla de Bienvenida (Overlay Inicial) -->
+    <div id="start-screen" class="fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="max-w-xl w-full bg-slate-900 border-2 neon-blue-border rounded-3xl p-6 sm:p-8 text-center shadow-2xl">
+            <div class="inline-block px-3 py-1 rounded-full bg-cyan-500/20 text-cyan-300 text-xs font-bold tracking-wider uppercase mb-3">
+                Alerta en la Biblioteca Escolar • 6.º Grado
+            </div>
+            <h2 class="font-cyber text-2xl sm:text-4xl font-extrabold text-white mb-4 leading-tight">
+                El Rescate de las <span class="text-[#00d4ff]">Palabras</span>
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base mb-6 leading-relaxed">
+                Un virus digital llamado <strong class="text-[#ff3366]">"El Borrador"</strong> está desordenando los textos de la biblioteca escolar. Como <strong>Agente Lingüístico</strong>, debes avanzar hasta el <strong class="text-[#39ff14]">Servidor Central (Casilla 20)</strong> para reiniciarlo.
+            </p>
+
+            <div class="bg-slate-800/80 rounded-2xl p-4 text-left mb-6 border border-slate-700 space-y-2.5 text-xs sm:text-sm">
+                <div class="flex items-start gap-2.5">
+                    <span class="text-lg">🎲</span>
+                    <p><strong class="text-cyan-300">Avanza por el tablero:</strong> Lanza el dado para recorrer las 20 casillas del sistema.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="text-lg">⚠️</span>
+                    <p><strong class="text-[#ff3366]">Alerta de Virus:</strong> Responde desafíos de gramática. Si aciertas ganas <strong>+1 Escudo Ortográfico</strong> y avanzas 1 casilla; si fallas retrocedes 2.</p>
+                </div>
+                <div class="flex items-start gap-2.5">
+                    <span class="text-lg">🛡️</span>
+                    <p><strong class="text-[#39ff14]">Condición de Victoria:</strong> Llega a la casilla 20 con al menos <strong>2 Escudos Ortográficos</strong> para derrotar al virus.</p>
+                </div>
+            </div>
+
+            <button onclick="startMission()" class="w-full py-4 rounded-2xl font-cyber font-bold text-slate-950 text-base sm:text-lg bg-gradient-to-r from-[#00d4ff] to-[#39ff14] hover:opacity-95 transform active:scale-98 transition shadow-lg shadow-cyan-500/30">
+                🚀 INICIAR MISIÓN
+            </button>
+        </div>
+    </div>
+
+    <!-- Contenido Principal del Juego -->
+    <main class="max-w-6xl w-full mx-auto px-4 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- Panel Izquierdo: Estado del Agente y Dado (4 columnas en desktop) -->
+        <section class="lg:col-span-4 space-y-4">
+            <!-- Tarjeta de Estado del Agente -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-3xl p-5 shadow-xl">
+                <div class="flex items-center justify-between mb-4">
+                    <span class="text-xs font-bold uppercase tracking-wider text-cyan-400">Agente Lingüístico</span>
+                    <span id="status-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-[#39ff14] border border-emerald-500/40">
+                        En Línea
+                    </span>
+                </div>
+
+                <!-- Indicadores Numéricos -->
+                <div class="grid grid-cols-2 gap-3 mb-5">
+                    <div class="bg-slate-800/90 rounded-2xl p-3.5 border border-cyan-500/30 text-center">
+                        <p class="text-xs text-slate-400 mb-1">Casilla Actual</p>
+                        <p class="font-cyber text-2xl sm:text-3xl font-extrabold text-[#00d4ff]">
+                            <span id="ui-position">1</span><span class="text-sm text-slate-500">/20</span>
+                        </p>
+                    </div>
+                    <div class="bg-slate-800/90 rounded-2xl p-3.5 border border-emerald-500/30 text-center">
+                        <p class="text-xs text-slate-400 mb-1">Escudos (Meta: 2)</p>
+                        <div class="flex items-center justify-center gap-1.5 mt-1">
+                            <span id="ui-shields" class="font-cyber text-2xl sm:text-3xl font-extrabold text-[#39ff14]">0</span>
+                            <span class="text-xl">🛡️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sección del Dado Interactivo -->
+                <div class="bg-slate-950/70 rounded-2xl p-4 border border-slate-800 text-center">
+                    <div id="dice-box" class="w-20 h-20 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 neon-blue-border flex items-center justify-center text-4xl font-cyber font-extrabold text-white select-none">
+                        🎲
+                    </div>
+                    <button id="btn-roll" onclick="rollDice()" class="w-full py-3.5 px-4 rounded-2xl font-cyber font-bold text-sm sm:text-base text-slate-950 bg-gradient-to-r from-[#00d4ff] to-cyan-300 hover:brightness-110 active:scale-95 transition shadow-md shadow-cyan-500/25 disabled:opacity-40 disabled:cursor-not-allowed">
+                        LANZAR DADO
+                    </button>
+                    <button id="btn-practice" onclick="triggerChallenge(true)" class="w-full mt-2.5 py-2 px-3 rounded-xl text-xs font-semibold text-cyan-300 bg-slate-800/80 hover:bg-slate-800 border border-cyan-500/30 transition">
+                        ⚡ Practicar Tarjeta de Desafío
+                    </button>
+                </div>
+            </div>
+
+            <!-- Registro de Actividad (Bitácora del Sistema) -->
+            <div class="bg-slate-900/90 border border-slate-700/80 rounded-3xl p-4 shadow-xl">
+                <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5 flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-[#39ff14] animate-ping"></span>
+                    Bitácora del Servidor
+                </h3>
+                <div id="event-log" class="h-32 overflow-y-auto space-y-2 text-xs text-slate-300 pr-1">
+                    <p class="p-2 rounded-lg bg-slate-800/60 border-l-2 border-cyan-400">
+                        Sistema listo. Lanza el dado para iniciar el rastreo de "El Borrador".
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Panel Derecho: Tablero Cibernético de 20 Casillas (8 columnas en desktop) -->
+        <section class="lg:col-span-8 bg-slate-900/90 border border-slate-700/80 rounded-3xl p-4 sm:p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <h2 class="font-cyber text-base sm:text-lg font-bold text-white">
+                    Red de Datos (20 Nodos)
+                </h2>
+                <!-- Leyenda de Casillas -->
+                <div class="flex flex-wrap items-center gap-3 text-xs">
+                    <span class="flex items-center gap-1 text-rose-300"><span class="w-2.5 h-2.5 rounded-full bg-[#ff3366]"></span> Alerta Virus (Pregunta)</span>
+                    <span class="flex items-center gap-1 text-emerald-300"><span class="w-2.5 h-2.5 rounded-full bg-[#39ff14]"></span> Portal (+2)</span>
+                    <span class="flex items-center gap-1 text-amber-300"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span> Trampa (-2)</span>
+                </div>
+            </div>
+
+            <!-- Cuadrícula del Tablero -->
+            <div id="board-grid" class="grid grid-cols-4 sm:grid-cols-5 gap-2.5 sm:gap-3">
+                <!-- Las 20 casillas se generan dinámicamente con JS -->
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL DE TARJETA DE DESAFÍO (Fondo blanco limpio para alta legibilidad) -->
+    <div id="challenge-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white text-slate-900 max-w-2xl w-full rounded-3xl shadow-2xl border-4 border-[#00d4ff] overflow-hidden my-auto">
+            <!-- Encabezado de la Tarjeta -->
+            <div class="bg-slate-900 text-white px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#ff3366] text-white text-xs font-bold uppercase tracking-wider">
+                        ⚠️ Desafío Gramatical
+                    </span>
+                    <span id="card-category" class="text-xs sm:text-sm font-semibold text-cyan-300">
+                        Categorías Gramaticales
+                    </span>
+                </div>
+                <span id="card-counter" class="text-xs font-mono text-slate-400">Tarjeta 1/3</span>
+            </div>
+
+            <!-- Cuerpo de la Pregunta -->
+            <div class="p-6 sm:p-8">
+                <p id="card-question" class="text-base sm:text-xl font-bold text-slate-800 leading-relaxed mb-6">
+                    <!-- Pregunta insertada dinámicamente -->
+                </p>
+
+                <!-- Opciones de Respuesta -->
+                <div id="card-options" class="space-y-3">
+                    <!-- Botones de opciones insertados dinámicamente -->
+                </div>
+
+                <!-- Caja de Retroalimentación Pedagógica (Oculta hasta responder) -->
+                <div id="feedback-box" class="hidden mt-6 p-4 rounded-2xl border-2">
+                    <div class="flex items-center gap-2 font-bold text-base mb-1" id="feedback-title"></div>
+                    <p class="text-sm leading-relaxed" id="feedback-text"></p>
+                    <button onclick="closeChallengeModal()" class="mt-4 w-full py-3 rounded-xl font-bold text-white bg-slate-900 hover:bg-slate-800 transition">
+                        Continuar Misión ➔
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL DE REGLAS RÁPIDAS -->
+    <div id="rules-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 neon-blue-border rounded-3xl max-w-lg w-full p-6 text-slate-200 shadow-2xl">
+            <h3 class="font-cyber text-xl font-bold text-[#00d4ff] mb-4">📋 Manual del Agente Lingüístico</h3>
+            <ul class="space-y-3 text-sm leading-relaxed mb-6">
+                <li><strong>1. Objetivo:</strong> Llegar a la casilla <strong>20 (Servidor Central)</strong> con al menos <strong>2 Escudos Ortográficos</strong>.</li>
+                <li><strong>2. Alerta de Virus (Rojo):</strong> Activa una Tarjeta de Desafío. Si respondes bien, ganas <strong>+1 Escudo</strong> y avanzas 1 casilla. Si fallas, retrocedes 2 casillas.</li>
+                <li><strong>3. Escudo Protector:</strong> Si ya tienes escudos y caes en una <em>Trampa del Virus</em>, puedes usar un escudo automáticamente para evitar retroceder.</li>
+                <li><strong>4. Servidor Central sin escudos:</strong> Si llegas a la casilla 20 con menos de 2 escudos, el firewall te devolverá a la casilla 15 para recolectar los escudos faltantes.</li>
+            </ul>
+            <button onclick="closeRulesModal()" class="w-full py-3 rounded-xl font-bold bg-[#00d4ff] text-slate-950 hover:opacity-90 transition">
+                ¡Entendido!
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE VICTORIA -->
+    <div id="victory-modal" class="fixed inset-0 z-50 hidden bg-slate-950/90 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-slate-900 border-2 neon-green-border rounded-3xl max-w-lg w-full p-8 text-center shadow-2xl">
+            <div class="text-6xl mb-4">🏆🛡️</div>
+            <h2 class="font-cyber text-2xl sm:text-3xl font-extrabold text-[#39ff14] mb-3">
+                ¡SERVIDOR REINICIADO!
+            </h2>
+            <p class="text-slate-300 text-sm sm:text-base mb-6">
+                ¡Excelente trabajo, Agente! Has neutralizado al virus <strong>"El Borrador"</strong> y restaurado todos los libros de la biblioteca escolar.
+            </p>
+            <div class="bg-slate-800 rounded-2xl p-4 mb-6 border border-slate-700 flex justify-around">
+                <div>
+                    <p class="text-xs text-slate-400">Escudos Reunidos</p>
+                    <p id="final-shields" class="font-cyber text-2xl font-bold text-[#39ff14]">2</p>
+                </div>
+                <div>
+                    <p class="text-xs text-slate-400">Aciertos Gramaticales</p>
+                    <p id="final-correct" class="font-cyber text-2xl font-bold text-[#00d4ff]">3</p>
+                </div>
+            </div>
+            <button onclick="resetGame()" class="w-full py-3.5 rounded-2xl font-cyber font-bold text-slate-950 bg-gradient-to-r from-[#39ff14] to-[#00d4ff] hover:opacity-95 transition">
+                🔄 Jugar Nueva Misión
+            </button>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <footer class="text-center py-3 text-xs text-slate-500 border-t border-slate-800/60">
+        Recurso Didáctico de Español • Sexto Grado de Primaria
+    </footer>
+
+    <script>
+        /* ==========================================================================
+           BASE DE DATOS DE TARJETAS DE DESAFÍO (6.º DE PRIMARIA)
+           ========================================================================== */
+        const challengeCards = [
+            {
+                id: 1,
+                category: "Categorías Gramaticales (Adverbios)",
+                question: 'En la oración: <em>"Los exploradores caminaron <span class="bg-amber-200 px-1.5 py-0.5 rounded font-extrabold text-slate-900">lentamente</span> por la cueva oscura"</em>, ¿qué función cumple la palabra resaltada?',
+                options: [
+                    {
+                        letter: "A",
+                        text: "Es un adverbio de modo, porque indica cómo se realizó la acción.",
+                        correct: true,
+                        explanation: "¡Correcto! 'Lentamente' es un adverbio de modo que modifica al verbo 'caminaron' explicando la manera en que se realizó la acción."
+                    },
+                    {
+                        letter: "B",
+                        text: "Es un adjetivo calificativo, porque describe a los exploradores.",
+                        correct: false,
+                        explanation: "Incorrecto. El adjetivo describe al sustantivo (como 'oscura' describe a 'cueva'); aquí la palabra modifica directamente al verbo 'caminaron'."
+                    },
+                    {
+                        letter: "C",
+                        text: "Es un verbo en tiempo pasado, porque la acción ya terminó.",
+                        correct: false,
+                        explanation: "Incorrecto. Los adverbios son palabras invariables, es decir, no tienen tiempo, persona ni número, por lo que no se conjugan."
+                    }
+                ]
+            },
+            {
+                id: 2,
+                category: "Análisis Sintáctico (Sujeto Tácito)",
+                question: 'Lee la siguiente oración: <em>"Mañana prepararemos una exposición sobre el sistema solar"</em>. ¿Cuál es el sujeto de esta oración?',
+                options: [
+                    {
+                        letter: "A",
+                        text: "Una exposición.",
+                        correct: false,
+                        explanation: "Incorrecto. 'Una exposición' es el objeto directo, es decir, aquello que va a ser preparado."
+                    },
+                    {
+                        letter: "B",
+                        text: "Sujeto tácito (Nosotros / Nosotras), pues se deduce por la terminación del verbo.",
+                        correct: true,
+                        explanation: "¡Correcto! Aunque no está escrito explícitamente, la terminación de 'prepararemos' indica que el sujeto es la primera persona del plural (Nosotros/Nosotras)."
+                    },
+                    {
+                        letter: "C",
+                        text: "Mañana.",
+                        correct: false,
+                        explanation: "Incorrecto. 'Mañana' es un complemento circunstancial de tiempo que indica cuándo ocurrirá la acción."
+                    }
+                ]
+            },
+            {
+                id: 3,
+                category: "Ortografía y Acentuación",
+                question: "¿Cuál de los siguientes grupos de palabras está escrito correctamente según las reglas de acentuación?",
+                options: [
+                    {
+                        letter: "A",
+                        text: "Murcielago, página, rápido.",
+                        correct: false,
+                        explanation: "Incorrecto. 'Murciélago' es una palabra esdrújula (su sílaba tónica es la antepenúltima: mur-CIÉ-la-go) y le falta la tilde en la 'e'."
+                    },
+                    {
+                        letter: "B",
+                        text: "Brújula, teléfono, examenes.",
+                        correct: false,
+                        explanation: "Incorrecto. 'Exámenes' en plural se convierte en palabra esdrújula (e-XÁ-me-nes) y debe llevar tilde obligatoriamente."
+                    },
+                    {
+                        letter: "C",
+                        text: "Préstamelo, lámpara, oxígeno.",
+                        correct: true,
+                        explanation: "¡Correcto! 'Préstamelo' es sobresdrújula y 'lámpara' y 'oxígeno' son esdrújulas; según las reglas ortográficas, todas llevan tilde sin excepción."
+                    }
+                ]
+            }
+        ];
+
+        /* ==========================================================================
+           CONFIGURACIÓN DEL TABLERO DE 20 CASILLAS
+           ========================================================================== */
+        const boardConfig = [
+            { num: 1, type: "start", label: "INICIO", icon: "🚀" },
+            { num: 2, type: "normal", label: "Nodo 02", icon: "💾" },
+            { num: 3, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 4, type: "portal", label: "PORTAL +2", icon: "⚡" },
+            { num: 5, type: "normal", label: "Nodo 05", icon: "💾" },
+            { num: 6, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 7, type: "trap", label: "TRAMPA -2", icon: "👾" },
+            { num: 8, type: "normal", label: "Nodo 08", icon: "💾" },
+            { num: 9, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 10, type: "portal", label: "PORTAL +2", icon: "⚡" },
+            { num: 11, type: "normal", label: "Nodo 11", icon: "💾" },
+            { num: 12, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 13, type: "trap", label: "TRAMPA -2", icon: "👾" },
+            { num: 14, type: "normal", label: "Nodo 14", icon: "💾" },
+            { num: 15, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 16, type: "portal", label: "PORTAL +2", icon: "⚡" },
+            { num: 17, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 18, type: "trap", label: "TRAMPA -2", icon: "👾" },
+            { num: 19, type: "virus", label: "ALERTA VIRUS", icon: "⚠️" },
+            { num: 20, type: "goal", label: "SERVIDOR", icon: "🖥️" }
+        ];
+
+        /* ==========================================================================
+           ESTADO DEL JUEGO Y AUDIO WEB API
+           ========================================================================== */
+        let gameState = {
+            position: 1,
+            shields: 0,
+            correctAnswers: 0,
+            cardIndex: 0,
+            isRolling: false,
+            isPracticeMode: false,
+            soundEnabled: true
+        };
+
+        // Generador de efectos de sonido suaves con Web Audio API (sin archivos externos)
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+
+        function playTone(freq, type, duration, delay = 0) {
+            if (!gameState.soundEnabled) return;
+            try {
+                if (audioCtx.state === 'suspended') audioCtx.resume();
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+                gain.gain.setValueAtTime(0.12, audioCtx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start(audioCtx.currentTime + delay);
+                osc.stop(audioCtx.currentTime + delay + duration);
+            } catch (e) {
+                // Silenciar si el navegador bloquea audio automático
+            }
+        }
+
+        function sfxDice() {
+            playTone(300, 'triangle', 0.08, 0);
+            playTone(450, 'triangle', 0.08, 0.09);
+            playTone(600, 'triangle', 0.12, 0.18);
+        }
+
+        function sfxSuccess() {
+            playTone(523.25, 'sine', 0.15, 0);     // Do
+            playTone(659.25, 'sine', 0.15, 0.12);  // Mi
+            playTone(783.99, 'sine', 0.3, 0.24);   // Sol
+        }
+
+        function sfxError() {
+            playTone(220, 'sawtooth', 0.2, 0);
+            playTone(165, 'sawtooth', 0.35, 0.18);
+        }
+
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            document.getElementById('sound-icon').textContent = gameState.soundEnabled ? '🔊' : '🔇';
+        }
+
+        /* ==========================================================================
+           RENDERIZADO Y LÓGICA DEL TABLERO
+           ========================================================================== */
+        function renderBoard() {
+            const grid = document.getElementById('board-grid');
+            grid.innerHTML = '';
+
+            boardConfig.forEach(cell => {
+                const isCurrent = gameState.position === cell.num;
+                let borderStyle = 'border-slate-700 bg-slate-800/70';
+                let badgeColor = 'text-slate-400';
+
+                if (cell.type === 'start') {
+                    borderStyle = 'border-cyan-500/60 bg-cyan-950/40';
+                    badgeColor = 'text-cyan-300';
+                } else if (cell.type === 'virus') {
+                    borderStyle = 'border-[#ff3366]/70 bg-rose-950/30';
+                    badgeColor = 'text-[#ff3366]';
+                } else if (cell.type === 'portal') {
+                    borderStyle = 'border-[#39ff14]/60 bg-emerald-950/30';
+                    badgeColor = 'text-[#39ff14]';
+                } else if (cell.type === 'trap') {
+                    borderStyle = 'border-amber-500/60 bg-amber-950/30';
+                    badgeColor = 'text-amber-300';
+                } else if (cell.type === 'goal') {
+                    borderStyle = 'border-cyan-400 bg-gradient-to-br from-cyan-900/60 to-emerald-900/60 shadow-lg shadow-cyan-500/20';
+                    badgeColor = 'text-white';
+                }
+
+                if (isCurrent) {
+                    borderStyle += ' ring-2 ring-[#00d4ff] scale-[1.03] z-10';
+                }
+
+                const cellDiv = document.createElement('div');
+                cellDiv.className = `relative rounded-2xl border p-2.5 sm:p-3 flex flex-col justify-between min-h-[82px] sm:min-h-[92px] transition-all duration-300 ${borderStyle}`;
+
+                cellDiv.innerHTML = `
+                    <div class="flex items-center justify-between">
+                        <span class="font-cyber text-xs font-bold ${badgeColor}">#${cell.num}</span>
+                        <span class="text-base sm:text-lg">${cell.icon}</span>
+                    </div>
+                    <div class="text-[10px] sm:text-xs font-bold tracking-tight ${badgeColor} mt-1 leading-tight">
+                        ${cell.label}
+                    </div>
+                    ${isCurrent ? `
+                        <div class="absolute -top-2.5 -right-2.5 w-8 h-8 rounded-full bg-[#00d4ff] text-slate-950 font-extrabold text-xs flex items-center justify-center shadow-lg agent-token border-2 border-white" title="Agente Lingüístico">
+                            🕵️
+                        </div>
+                    ` : ''}
+                `;
+
+                grid.appendChild(cellDiv);
+            });
+
+            // Actualizar paneles numéricos
+            document.getElementById('ui-position').textContent = gameState.position;
+            document.getElementById('ui-shields').textContent = gameState.shields;
+        }
+
+        function addLog(message, type = 'info') {
+            const log = document.getElementById('event-log');
+            const colors = {
+                info: 'border-cyan-400 text-slate-200',
+                success: 'border-[#39ff14] text-emerald-200 bg-emerald-950/30',
+                danger: 'border-[#ff3366] text-rose-200 bg-rose-950/30',
+                warning: 'border-amber-400 text-amber-200 bg-amber-950/30'
+            };
+
+            const entry = document.createElement('p');
+            entry.className = `p-2 rounded-lg bg-slate-800/70 border-l-2 ${colors[type] || colors.info}`;
+            entry.innerHTML = message;
+            log.prepend(entry);
+        }
+
+        /* ==========================================================================
+           MECÁNICA DEL DADO Y MOVIMIENTO
+           ========================================================================== */
+        function startMission() {
+            document.getElementById('start-screen').classList.add('hidden');
+            sfxSuccess();
+            renderBoard();
+        }
+
+        function rollDice() {
+            if (gameState.isRolling) return;
+            gameState.isRolling = true;
+
+            const btnRoll = document.getElementById('btn-roll');
+            const diceBox = document.getElementById('dice-box');
+            btnRoll.disabled = true;
+            diceBox.classList.add('dice-rolling');
+            sfxDice();
+
+            let ticks = 0;
+            const interval = setInterval(() => {
+                diceBox.textContent = Math.floor(Math.random() * 6) + 1;
+                ticks++;
+                if (ticks >= 8) {
+                    clearInterval(interval);
+                    diceBox.classList.remove('dice-rolling');
+                    const finalRoll = Math.floor(Math.random() * 6) + 1;
+                    diceBox.textContent = finalRoll;
+                    moveAgent(finalRoll);
+                }
+            }, 60);
+        }
+
+        function moveAgent(steps) {
+            let target = gameState.position + steps;
+            if (target > 20) target = 20;
+
+            gameState.position = target;
+            renderBoard();
+            addLog(`🎲 Dado: <strong>${steps}</strong>. Avanzas a la casilla <strong>#${gameState.position}</strong>.`);
+
+            setTimeout(() => {
+                evaluateCell(gameState.position);
+            }, 450);
+        }
+
+        function evaluateCell(pos) {
+            const cell = boardConfig[pos - 1];
+
+            if (cell.type === 'goal') {
+                checkVictory();
+                return;
+            }
+
+            if (cell.type === 'virus') {
+                addLog(`⚠️ <strong>¡Alerta de Virus!</strong> Responde la tarjeta para proteger el sistema.`, 'danger');
+                triggerChallenge(false);
+                return;
+            }
+
+            if (cell.type === 'portal') {
+                sfxSuccess();
+                gameState.position = Math.min(20, gameState.position + 2);
+                addLog(`⚡ <strong>Portal de Impulso:</strong> Avanzas 2 casillas extra hasta la #${gameState.position}.`, 'success');
+                renderBoard();
+                if (gameState.position === 20) {
+                    checkVictory();
+                    return;
+                }
+            } else if (cell.type === 'trap') {
+                if (gameState.shields > 0) {
+                    gameState.shields--;
+                    sfxSuccess();
+                    addLog(`🛡️ <strong>¡Escudo Activado!</strong> Bloqueaste la Trampa del Virus y conservas tu posición.`, 'warning');
+                    renderBoard();
+                } else {
+                    sfxError();
+                    gameState.position = Math.max(1, gameState.position - 2);
+                    addLog(`👾 <strong>Trampa del Virus:</strong> Sin escudos disponibles, retrocedes a la casilla #${gameState.position}.`, 'danger');
+                    renderBoard();
+                }
+            }
+
+            gameState.isRolling = false;
+            document.getElementById('btn-roll').disabled = false;
+        }
+
+        function checkVictory() {
+            if (gameState.shields >= 2) {
+                sfxSuccess();
+                document.getElementById('final-shields').textContent = gameState.shields;
+                document.getElementById('final-correct').textContent = gameState.correctAnswers;
+                document.getElementById('victory-modal').classList.remove('hidden');
+            } else {
+                sfxError();
+                addLog(`🔒 <strong>Acceso Denegado al Servidor:</strong> Necesitas 2 Escudos Ortográficos (tienes ${gameState.shields}). Regresas a la casilla #15.`, 'warning');
+                gameState.position = 15;
+                renderBoard();
+                gameState.isRolling = false;
+                document.getElementById('btn-roll').disabled = false;
+            }
+        }
+
+        /* ==========================================================================
+           SISTEMA DE TARJETAS DE DESAFÍO GRAMATICAL
+           ========================================================================== */
+        function triggerChallenge(isPractice = false) {
+            gameState.isPracticeMode = isPractice;
+            const card = challengeCards[gameState.cardIndex % challengeCards.length];
+            const currentNumber = (gameState.cardIndex % challengeCards.length) + 1;
+
+            document.getElementById('card-category').textContent = card.category;
+            document.getElementById('card-counter').textContent = `Tarjeta ${currentNumber}/${challengeCards.length}`;
+            document.getElementById('card-question').innerHTML = card.question;
+
+            const optionsContainer = document.getElementById('card-options');
+            optionsContainer.innerHTML = '';
+
+            // Ocultar retroalimentación previa
+            const feedbackBox = document.getElementById('feedback-box');
+            feedbackBox.classList.add('hidden');
+
+            card.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-2xl border-2 border-slate-200 hover:border-[#00d4ff] hover:bg-cyan-50/50 transition flex items-start gap-3 font-medium text-slate-800 text-sm sm:text-base";
+                btn.innerHTML = `
+                    <span class="w-8 h-8 rounded-xl bg-slate-900 text-white font-bold flex items-center justify-center shrink-0">
+                        ${opt.letter}
+                    </span>
+                    <span class="pt-1">${opt.text}</span>
+                `;
+                btn.onclick = () => handleAnswer(opt, btn);
+                optionsContainer.appendChild(btn);
+            });
+
+            document.getElementById('challenge-modal').classList.remove('hidden');
+        }
+
+        function handleAnswer(selectedOption, clickedBtn) {
+            // Deshabilitar todos los botones de opción
+            const buttons = document.getElementById('card-options').querySelectorAll('button');
+            buttons.forEach(b => b.disabled = true);
+
+            const feedbackBox = document.getElementById('feedback-box');
+            const feedbackTitle = document.getElementById('feedback-title');
+            const feedbackText = document.getElementById('feedback-text');
+
+            feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-500', 'text-emerald-900', 'bg-rose-50', 'border-rose-500', 'text-rose-900');
+
+            if (selectedOption.correct) {
+                sfxSuccess();
+                clickedBtn.classList.add('border-emerald-500', 'bg-emerald-50');
+                feedbackBox.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-900');
+                feedbackTitle.innerHTML = `✅ ¡Excelente! Has ganado +1 Escudo Ortográfico`;
+                feedbackText.textContent = selectedOption.explanation;
+
+                gameState.shields++;
+                gameState.correctAnswers++;
+
+                if (!gameState.isPracticeMode) {
+                    gameState.position = Math.min(20, gameState.position + 1);
+                    addLog(`🛡️ <strong>¡Acierto!</strong> Ganas +1 Escudo Ortográfico y avanzas 1 casilla extra (#${gameState.position}).`, 'success');
+                } else {
+                    addLog(`🛡️ <strong>¡Acierto en práctica!</strong> Ganas +1 Escudo Ortográfico.`, 'success');
+                }
+            } else {
+                sfxError();
+                clickedBtn.classList.add('border-rose-500', 'bg-rose-50');
+                feedbackBox.classList.add('bg-rose-50', 'border-rose-500', 'text-rose-900');
+                feedbackTitle.innerHTML = `❌ Respuesta Incorrecta`;
+                feedbackText.textContent = selectedOption.explanation;
+
+                if (!gameState.isPracticeMode) {
+                    gameState.position = Math.max(1, gameState.position - 2);
+                    addLog(`💥 <strong>Error de sistema:</strong> El virus te hace retroceder 2 casillas hasta la #${gameState.position}.`, 'danger');
+                } else {
+                    addLog(`💥 <strong>Error en práctica:</strong> Revisa la explicación gramatical.`, 'danger');
+                }
+            }
+
+            // Avanzar al siguiente índice de tarjeta para la próxima vez
+            gameState.cardIndex++;
+            renderBoard();
+        }
+
+        function closeChallengeModal() {
+            document.getElementById('challenge-modal').classList.add('hidden');
+            gameState.isRolling = false;
+            document.getElementById('btn-roll').disabled = false;
+
+            if (!gameState.isPracticeMode && gameState.position === 20) {
+                checkVictory();
+            }
+        }
+
+        /* ==========================================================================
+           CONTROLES ADICIONALES (REGLAS Y REINICIO)
+           ========================================================================== */
+        function openRulesModal() {
+            document.getElementById('rules-modal').classList.remove('hidden');
+        }
+
+        function closeRulesModal() {
+            document.getElementById('rules-modal').classList.add('hidden');
+        }
+
+        function resetGame() {
+            gameState = {
+                position: 1,
+                shields: 0,
+                correctAnswers: 0,
+                cardIndex: 0,
+                isRolling: false,
+                isPracticeMode: false,
+                soundEnabled: gameState.soundEnabled
+            };
+
+            document.getElementById('victory-modal').classList.add('hidden');
+            document.getElementById('challenge-modal').classList.add('hidden');
+            document.getElementById('dice-box').textContent = '🎲';
+            document.getElementById('btn-roll').disabled = false;
+            document.getElementById('event-log').innerHTML = `
+                <p class="p-2 rounded-lg bg-slate-800/60 border-l-2 border-cyan-400">
+                    Misión reiniciada. Lanza el dado para comenzar.
+                </p>
+            `;
+            renderBoard();
+        }
+
+        // Inicializar tablero al cargar
+        window.onload = function() {
+            renderBoard();
+        };
+    </script>
+</body>
+</html>
